@@ -39,6 +39,14 @@ const summaryCopy = {
         collapse: '收起',
         ariaLabel: 'AI 生成的内容总结',
     },
+    'zh-TW': {
+        title: 'AI 總結',
+        badge: 'AI 生成',
+        generating: '生成中',
+        expand: '展開',
+        collapse: '收起',
+        ariaLabel: 'AI 生成的內容總結',
+    },
     en: {
         title: 'AI Summary',
         badge: 'AI Generated',
@@ -48,6 +56,16 @@ const summaryCopy = {
         ariaLabel: 'AI-generated content summary',
     },
 };
+
+function normalizeLocale(lang?: string): keyof typeof summaryCopy {
+    const normalized = lang?.toLowerCase().replace(/_/g, '-') || '';
+
+    if (/^zh-(tw|hk|mo|hant)(-|$)/.test(normalized)) {
+        return 'zh-TW';
+    }
+
+    return normalized.startsWith('en') ? 'en' : 'zh';
+}
 
 function getTextLength(node: ReactNode): number {
     if (typeof node === 'string' || typeof node === 'number') {
@@ -131,7 +149,7 @@ function revealText(
 }
 
 export function AISummary({children, title, firstCharDelay}: AISummaryProps) {
-    const locale = useLang()?.toLowerCase().startsWith('en') ? 'en' : 'zh';
+    const locale = normalizeLocale(useLang());
     const copy = summaryCopy[locale];
     const resolvedTitle = title || copy.title;
     const contentId = useId();
